@@ -19,7 +19,7 @@ In der Authenticator-App Konto «KC3K Upload» anlegen (otpauth-Link erscheint a
 
 ## Konfiguration auf dem Server
 
-- `upload/config.php` — Zugänge und TOTP-Secrets. Wird beim Deploy **nicht** überschrieben, sobald die Datei auf dem Server liegt.
+- `upload/config.php` — Zugänge und TOTP-Secrets **nur auf dem Server** (aus `config.example.php` anlegen). Liegt **nicht** im Git-Repo — siehe [SECURITY-ROTATION.md](SECURITY-ROTATION.md) bei Leak/Rotation.
 - `data/news.json` — News-Liste für die öffentliche Seite (wird beim Deploy aus dem Repository aktualisiert).
 - `documents/news/` — Journal-PDFs auf dem Server; beim Deploy werden Dateien aus dem Repository übertragen (Uploads mit gleichem Dateinamen werden aktualisiert).
 

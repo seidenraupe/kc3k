@@ -1,5 +1,7 @@
 # Secrets, Keys und Sync — von null auf grün
 
+**Sicherheitsvorfälle / Rotation:** [SECURITY-ROTATION.md](SECURITY-ROTATION.md)
+
 Diese Anleitung richtet sich an **Cursor Desktop → GitHub → Kreativmedia (kc3k.ch)**.  
 **GitHub `main` ist die Quelle für Live** — was dort steht, baut der Workflow **Deployment** und rollt per SSH aus.
 

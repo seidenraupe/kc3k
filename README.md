@@ -47,6 +47,7 @@ npm run preview  # Produktionsbuild lokal ansehen
 - [Hosting](docs/HOSTING.md) — kreativmedia / Plesk, Domain, Mail
 - [GitHub](docs/GITHUB.md) — Tests, Pages, Deployment für den Vorstand
 - [Secrets & Sync](docs/SECRETS-UND-SYNC.md) — Keys/Secrets Desktop → GitHub → Kreativmedia
+- [Security & Rotation](docs/SECURITY-ROTATION.md) — Secrets rotieren, kein Risiko im Repo
 - [Migration](docs/MIGRATION.md) — Schnitt von Wix nach kc3k.ch
 - [Fotos](docs/FOTOS.md) — welche Wix-Bilder schon da sind und was noch fehlt
 

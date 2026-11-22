@@ -8,5 +8,7 @@ dist
 agent-tools
 kc3k-deploy
 kc3k-deploy.pub
+public/upload/config.php
+kc3k-kreativmedia.zip
 kc3k/
 *.bundle
