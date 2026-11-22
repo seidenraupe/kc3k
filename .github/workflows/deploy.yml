@@ -5,20 +5,17 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# GitHub Pages bleibt die Vorschau.
-# Derselbe Build wird per SSH nach Kreativmedia gelegt, sobald die Secrets stehen.
+# Privates Repo: nur Live auf kc3k.ch (Kreativmedia), kein GitHub Pages.
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: deploy-kc3k
   cancel-in-progress: true
 
 jobs:
-  build:
+  kreativmedia:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -40,37 +37,11 @@ jobs:
         run: |
           (cd dist && zip -r ../kc3k-dist.zip .)
           ls -lh kc3k-dist.zip
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-      - uses: actions/upload-artifact@v4
-        with:
-          name: site
-          path: dist
-          include-hidden-files: true
       - uses: actions/upload-artifact@v4
         with:
           name: kc3k-dist-zip
           path: kc3k-dist.zip
-
-  pages:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
-
-  kreativmedia:
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: site
-          path: dist
+          retention-days: 14
 
       - name: Secrets prüfen
         env:
@@ -131,14 +102,21 @@ jobs:
             -o StrictHostKeyChecking=accept-new \
             -o ConnectTimeout=20 \
             "${SSH_USER}@${SSH_HOST}" "test -d '$target' && echo ssh-ok"
-          rsync -rlgoDzvc -i --delete \
-            --exclude 'kc3k-kreativmedia.zip' \
-            --exclude 'upload/config.php' \
-            -e "ssh -i $HOME/.ssh/kc3k_deploy -p $port -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new" \
-            dist/ "${SSH_USER}@${SSH_HOST}:${target}/"
-          rsync -rlgoDzvc --ignore-existing \
-            -e "ssh -i $HOME/.ssh/kc3k_deploy -p $port -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new" \
-            dist/upload/config.php "${SSH_USER}@${SSH_HOST}:${target}/upload/config.php"
+          rsync_opts=(
+            -rlgoDzvc -i --delete
+            --exclude 'kc3k-kreativmedia.zip'
+            --exclude 'upload/config.php'
+            --filter 'P public/'
+            --filter 'P public/**'
+          )
+          rsync_ssh="ssh -i $HOME/.ssh/kc3k_deploy -p $port -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new"
+          rsync "${rsync_opts[@]}" -e "$rsync_ssh" dist/ "${SSH_USER}@${SSH_HOST}:${target}/"
+          if [ -f dist/upload/config.php ]; then
+            rsync -rlgoDzvc --ignore-existing -e "$rsync_ssh" \
+              dist/upload/config.php "${SSH_USER}@${SSH_HOST}:${target}/upload/config.php"
+          else
+            echo "dist/upload/config.php fehlt im Build (normal) — Server-config.php bleibt unverändert."
+          fi
           expected_news=$(grep -oE 'assets/news-[^"]+\.js' dist/news.html | head -1)
           echo "Erwartetes news-Bundle im Build: ${expected_news}"
           ssh -i "$HOME/.ssh/kc3k_deploy" -p "$port" \

@@ -27,12 +27,18 @@ RSYNC_SSH="ssh -i $KEY -p $PORT -o IdentitiesOnly=yes -o BatchMode=yes -o Strict
 rsync -rlgoDzvc -i --delete \
   --exclude 'kc3k-kreativmedia.zip' \
   --exclude 'upload/config.php' \
+  --filter 'P public/' \
+  --filter 'P public/**' \
   -e "$RSYNC_SSH" \
   "$DIST/" "${USER}@${HOST}:${TARGET}/"
 
-rsync -rlgoDzvc --ignore-existing \
-  -e "$RSYNC_SSH" \
-  "$DIST/upload/config.php" "${USER}@${HOST}:${TARGET}/upload/config.php"
+if [[ -f "$DIST/upload/config.php" ]]; then
+  rsync -rlgoDzvc --ignore-existing \
+    -e "$RSYNC_SSH" \
+    "$DIST/upload/config.php" "${USER}@${HOST}:${TARGET}/upload/config.php"
+else
+  echo "dist/upload/config.php fehlt (normal) — Server-config.php bleibt unverändert."
+fi
 
 echo "Deploy abgeschlossen. Prüfen:"
 echo "  https://kc3k.ch/documents/news/3k-news-nr-93-2026-09-29.pdf"

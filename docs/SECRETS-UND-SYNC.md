@@ -129,7 +129,7 @@ git commit -m "Deine Änderung"
 git push origin main
 ```
 
-Push auf **`main`** startet automatisch **Actions → Deployment** (Build, GitHub Pages, Job **kreativmedia**).
+Push auf **`main`** startet automatisch **Actions → Deployment** (Build und Deploy nach Kreativmedia).
 
 **Erfolg:**
 

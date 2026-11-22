@@ -15,7 +15,7 @@ Die Datei `public/.htaccess` kommt mit dem Build nach `dist/` und aktiviert HTTP
 
 Workflow: [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml).
 
-GitHub Actions baut die Seite und synchronisiert **`dist/` inkl. `data/news.json` und `documents/news/*.pdf`** auf den Server. Früher ausgeschlossene Pfade führten dazu, dass auf kc3k.ch weiterhin Google-Drive-Links und fehlende PDFs lagen. GitHub Pages läuft parallel als Vorschau.
+GitHub Actions baut die Seite und synchronisiert **`dist/` inkl. `data/news.json` und `documents/news/*.pdf`** auf den Server. Früher ausgeschlossene Pfade führten dazu, dass auf kc3k.ch weiterhin Google-Drive-Links und fehlende PDFs lagen.
 
 Falls der Workflow-Job **kreativmedia** fehlschlägt (Secrets fehlen): lokal `npm run build` und `./scripts/deploy-kreativmedia.sh` mit dem Schlüssel `kc3k-deploy`.
 
@@ -57,4 +57,4 @@ Die Website-Adresse muss auf `80.74.151.81` zeigen. MX und der A-Record von `mai
 
 `info@kc3k.ch` bleibt die Vereinsadresse. Das Schnupperformular erzeugt eine `mailto:`-Nachricht dorthin. Ein serverseitiges Formular (PHP `mail()` oder ein kleiner Relay) kann später ergänzt werden, ohne die restliche Seite anzufassen.
 
-Preview intern über GitHub Pages, öffentlich über `kc3k.ch`, sobald die Nameserver die Zone ausliefern.
+Öffentlich über `kc3k.ch`, sobald die Nameserver die Zone ausliefern.
