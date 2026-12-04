@@ -93,7 +93,9 @@ test("Team listet Senseis und Vorstand", () => {
     "André Zuraikat",
     "Giovanni Ritacco",
     "Paco Benitez",
-    "Rossella Vena",
+    "Corynna Castelli",
+    "Till Huggenberg",
+    "Liridona Mamudi",
     "Vorstand",
   ]) {
     assert.match(html, new RegExp(name));
