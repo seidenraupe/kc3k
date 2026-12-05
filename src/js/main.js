@@ -162,6 +162,24 @@ if (anfrageForm instanceof HTMLFormElement) {
   });
 }
 
+const heroScrub = document.querySelector("[data-hero-scrub]");
+if (heroScrub && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const frames = [...heroScrub.querySelectorAll(".hero-frame")];
+  const setProgress = (progress) => {
+    const position = Math.min(1, Math.max(0, progress)) * (frames.length - 1);
+    frames.forEach((frame, index) => {
+      frame.style.opacity = String(Math.max(0, 1 - Math.abs(position - index)));
+    });
+  };
+  const fromPointer = (event) => {
+    const rect = heroScrub.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    setProgress((event.clientX - rect.left) / rect.width);
+  };
+  heroScrub.addEventListener("pointermove", fromPointer);
+  heroScrub.addEventListener("pointerdown", fromPointer);
+}
+
 const copyIban = document.querySelector("[data-copy-iban]");
 if (copyIban) {
   copyIban.addEventListener("click", async () => {
