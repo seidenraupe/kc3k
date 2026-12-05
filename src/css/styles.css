@@ -1162,10 +1162,6 @@ address {
 }
 
 @media (max-width: 700px) {
-  body:has([data-hero-scrub]) .nav-toggle {
-    display: none;
-  }
-
   .hero {
     display: flex;
     flex-direction: column;
@@ -1203,23 +1199,6 @@ address {
   .hero-scrub-hint,
   .hero-scrim {
     display: none;
-  }
-
-  .main-nav.is-below-hero {
-    display: flex;
-    position: static;
-    inset: auto;
-    flex-flow: row wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 0.2rem 0.15rem;
-    width: min(var(--wrap), calc(100% - 2rem));
-    margin: 0.85rem auto 0;
-    padding: 0;
-    background: transparent;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
   }
 
   .hero-inner {

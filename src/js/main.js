@@ -164,50 +164,23 @@ if (anfrageForm instanceof HTMLFormElement) {
 
 const heroScrub = document.querySelector("[data-hero-scrub]");
 const phoneHero = window.matchMedia("(max-width: 700px)");
-if (heroScrub) {
+if (heroScrub && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   const frames = [...heroScrub.querySelectorAll(".hero-frame")];
-  const nav = document.querySelector(".main-nav");
-  const headerInner = document.querySelector(".header-inner");
-  const framesWrap = heroScrub.querySelector(".hero-frames");
-
-  const layoutPhone = () => {
-    if (!nav || !headerInner || !framesWrap) return;
-    if (phoneHero.matches) {
-      frames.forEach((frame, index) => {
-        frame.style.opacity = index === 0 ? "1" : "0";
-      });
-      if (!nav.classList.contains("is-below-hero")) {
-        framesWrap.after(nav);
-        nav.classList.add("is-below-hero");
-      }
-      return;
-    }
-    if (nav.classList.contains("is-below-hero")) {
-      headerInner.append(nav);
-      nav.classList.remove("is-below-hero");
-    }
+  const setProgress = (progress) => {
+    if (phoneHero.matches) return;
+    const position = Math.min(1, Math.max(0, progress)) * (frames.length - 1);
+    frames.forEach((frame, index) => {
+      frame.style.opacity = String(Math.max(0, 1 - Math.abs(position - index)));
+    });
   };
-
-  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const setProgress = (progress) => {
-      if (phoneHero.matches) return;
-      const position = Math.min(1, Math.max(0, progress)) * (frames.length - 1);
-      frames.forEach((frame, index) => {
-        frame.style.opacity = String(Math.max(0, 1 - Math.abs(position - index)));
-      });
-    };
-    const fromPointer = (event) => {
-      if (phoneHero.matches) return;
-      const rect = heroScrub.getBoundingClientRect();
-      if (rect.width <= 0) return;
-      setProgress((event.clientX - rect.left) / rect.width);
-    };
-    heroScrub.addEventListener("pointermove", fromPointer);
-    heroScrub.addEventListener("pointerdown", fromPointer);
-  }
-
-  layoutPhone();
-  phoneHero.addEventListener("change", layoutPhone);
+  const fromPointer = (event) => {
+    if (phoneHero.matches) return;
+    const rect = heroScrub.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    setProgress((event.clientX - rect.left) / rect.width);
+  };
+  heroScrub.addEventListener("pointermove", fromPointer);
+  heroScrub.addEventListener("pointerdown", fromPointer);
 }
 
 const copyIban = document.querySelector("[data-copy-iban]");
