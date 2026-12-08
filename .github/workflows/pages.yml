@@ -2,10 +2,10 @@ name: GitHub Pages Vorschau
 
 on:
   push:
-    branches: [preview/hero-moxo]
+    branches: [main, preview/hero-moxo]
   workflow_dispatch:
 
-# Nur die Vorschau-Branch. main deployed weiter ausschliesslich nach Kreativmedia.
+# GitHub Pages = Vorschau (seidenraupe.github.io/kc3k). main deployt zusätzlich nach Kreativmedia.
 
 permissions:
   contents: read
