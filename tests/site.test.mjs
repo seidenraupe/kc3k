@@ -130,11 +130,26 @@ test("Anmelden: ein Formular für Schnuppern und Gönner", () => {
 
 test("FAQ verlinkt die SKR-Prüfungsordnung 2025", () => {
   const html = readFileSync(resolve(dist, "faq.html"), "utf8");
-  assert.match(html, /skr-pruefungsordnung-2025\.pdf/);
+  assert.match(html, /id="pruefungsprogramm"/);
+  assert.match(
+    html,
+    /rel="alternate"[^>]+type="application\/pdf"[^>]+skr-pruefungsordnung-2025\.pdf/,
+  );
+  assert.match(html, /https:\/\/kc3k\.ch\/documents\/skr-pruefungsordnung-2025\.pdf/);
   assert.ok(
     existsSync(resolve(dist, "documents/skr-pruefungsordnung-2025.pdf")),
     "SKR-PDF fehlt im Build",
   );
+  assert.ok(
+    existsSync(resolve(dist, "documents/.htaccess")),
+    "documents/.htaccess für PDF-Canonical fehlt",
+  );
+});
+
+test("Infos verweist für SKR-PDF auf die FAQ-Ankerseite", () => {
+  const html = readFileSync(resolve(dist, "infos.html"), "utf8");
+  assert.match(html, /faq\.html#pruefungsprogramm/);
+  assert.doesNotMatch(html, /documents\/skr-pruefungsordnung-2025\.pdf/);
 });
 
 test("FAQ enthält IBAN und Gründungsdatum", () => {

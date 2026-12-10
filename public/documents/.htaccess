@@ -1,0 +1,15 @@
+<IfModule mod_headers.c>
+  # Eine kanonische HTTPS-URL pro Vereins-PDF (Search Console: keine Dubletten ohne canonical)
+  <Files "skr-pruefungsordnung-2025.pdf">
+    Header always set Link "<https://kc3k.ch/documents/skr-pruefungsordnung-2025.pdf>; rel=\"canonical\""
+  </Files>
+  <Files "kc3k-dojo-kun.pdf">
+    Header always set Link "<https://kc3k.ch/documents/kc3k-dojo-kun.pdf>; rel=\"canonical\""
+  </Files>
+  <Files "kc3k-ethik-charta.pdf">
+    Header always set Link "<https://kc3k.ch/documents/kc3k-ethik-charta.pdf>; rel=\"canonical\""
+  </Files>
+  <Files "kc3k-statuten-2025-03-14.pdf">
+    Header always set Link "<https://kc3k.ch/documents/kc3k-statuten-2025-03-14.pdf>; rel=\"canonical\""
+  </Files>
+</IfModule>

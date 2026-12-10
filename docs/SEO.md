@@ -45,6 +45,7 @@ Sitemap ebenfalls unter `https://kc3k.ch/sitemap.xml` einreichen.
 | --- | --- | --- |
 | **Seite mit Weiterleitung** | Google hat eine URL gefunden, die **301** liefert (z. B. `www`, `/index.html`, `/news-1`, `/faq/`). Das ist **kein Defekt** — indexiert wird die **Ziel-URL**. | `.htaccess` beibehalten; in der URL-Prüfung die **Ziel-URL** indexieren lassen. |
 | **Gecrawlt – zurzeit nicht indexiert** | Google hat die Seite gesehen, indexiert sie aber (noch) nicht — oft Duplikate, dünne Inhalte oder niedrige Priorität. | Kanonische URLs vereinheitlicht (301 auf `.html`); `/upload/` und `/data/` in `robots.txt` ausgeschlossen. Rechtstexte/Anmelden ggf. über Sitemap + URL-Prüfung anstossen. |
+| **Duplikat ohne vom Nutzer festgelegte kanonische Version** (z. B. PDF) | Dieselbe Datei über mehrere Einstiege (FAQ + Infos) oder ohne `Link: canonical`-Header. | Vereins-PDFs: `public/documents/.htaccess` setzt `Link: …; rel="canonical"`. SKR-PDF nur noch von `faq.html` verlinkt; `infos.html` → `faq.html#pruefungsprogramm`. Danach in der Search Console **Validierung starten**. |
 
 Nach Deploy: unter **Indexierung → Seiten** → betroffene URL öffnen → **Indexierung beantragen** (für die **kanonische** Adresse aus `rel=canonical`).
 
