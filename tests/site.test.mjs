@@ -166,7 +166,8 @@ test("News-Daten sind vollständig und sortierbar", () => {
   const news = JSON.parse(readFileSync(newsPath, "utf8"));
   assert.ok(news.length >= 10);
   const journal = news.filter((item) => item.section === "journal");
-  assert.ok(journal.length >= 9, "KC3K-Journal: Ausgaben 85–93");
+  assert.ok(journal.length >= 10, "KC3K-Journal: Ausgaben 85–94");
+  assert.ok(news.some((item) => item.title === "3K-News Nr. 94"));
   assert.ok(news.some((item) => item.title === "3K-News Nr. 93"));
   for (const item of journal) {
     assert.match(item.url, /^\.\/documents\/news\/.+\.pdf$/);
@@ -201,6 +202,8 @@ test("News-JavaScript ohne Google-Drive im KC3K-Journal", () => {
   const newsJs = readdirSync(assetsDir).find((name) => /^news-.*\.js$/.test(name));
   assert.ok(newsJs, "news.js-Bundle fehlt");
   const bundle = readFileSync(resolve(assetsDir, newsJs), "utf8");
+  assert.match(bundle, /3K-News Nr\. 94/);
+  assert.match(bundle, /news-uploads\.json/);
   assert.match(bundle, /3K-News Nr\. 93/);
   assert.match(bundle, /3k-news-nr-93-2026-09-29\.pdf/);
   assert.doesNotMatch(bundle, /url:"https:\/\/drive\.google/);
@@ -209,6 +212,12 @@ test("News-JavaScript ohne Google-Drive im KC3K-Journal", () => {
 test("Upload-Bereich ist im Build", () => {
   assert.ok(existsSync(resolve(dist, "upload/index.php")));
   assert.ok(existsSync(resolve(dist, "upload/upload.css")));
+  const gate = readFileSync(resolve(dist, "upload-news/index.php"), "utf8");
+  assert.match(gate, /request_code/);
+  assert.match(gate, /t\.huggenberg@gmail\.com|editors_load/);
+  assert.match(readFileSync(resolve(dist, "upload-news/lib/editors.php"), "utf8"), /t\.huggenberg@gmail\.com/);
+  assert.match(readFileSync(resolve(dist, "upload-news/lib/editors.php"), "utf8"), /thomas\.giger@cloud-7\.net/);
+  assert.match(readFileSync(resolve(dist, "upload-news/lib/editors.php"), "utf8"), /nicole\.straehl@cloud-7\.net/);
 });
 
 test("Galerie verlinkt Mehr Fotos und Video", () => {
@@ -264,6 +273,7 @@ test("404-Seite und htaccess-Weiterleitungen", () => {
   assert.match(htaccess, /R=301,L\]/);
   const robots = readFileSync(resolve(dist, "robots.txt"), "utf8");
   assert.match(robots, /Disallow: \/upload\//);
+  assert.match(robots, /Disallow: \/upload-news\//);
 });
 
 test("Interne Navigation zeigt auf vorhandene Dateien", () => {

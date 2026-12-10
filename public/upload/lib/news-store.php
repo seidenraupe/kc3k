@@ -83,3 +83,54 @@ function news_add_issue(
     news_write($paths['json'], $items);
     return ['filename' => $filename, 'count' => count($items)];
 }
+
+function news_add_live_issue(
+    string $root,
+    string $title,
+    string $dateLabel,
+    string $sortDate,
+    string $excerpt,
+    string $section,
+    string $tmpPdfPath,
+    string $originalName,
+): array {
+    unset($originalName);
+    $paths = news_paths($root);
+    if (!is_dir($paths['pdfDir']) && !mkdir($paths['pdfDir'], 0755, true) && !is_dir($paths['pdfDir'])) {
+        throw new RuntimeException('PDF-Ordner konnte nicht erstellt werden.');
+    }
+    $slug = preg_replace('/[^a-z0-9]+/i', '-', strtolower($title));
+    $slug = trim($slug ?? 'ausgabe', '-');
+    if ($slug === '') {
+        $slug = 'ausgabe';
+    }
+    $filename = $slug . '-' . $sortDate . '.pdf';
+    $dest = $paths['pdfDir'] . '/' . $filename;
+    if (is_file($dest)) {
+        unlink($dest);
+    }
+    if (!move_uploaded_file($tmpPdfPath, $dest)) {
+        throw new RuntimeException('PDF konnte nicht gespeichert werden.');
+    }
+    $jsonPath = $root . '/data/news-uploads.json';
+    $items = is_file($jsonPath) ? news_read($jsonPath) : [];
+    $allowed = ['news', 'journal'];
+    if (!in_array($section, $allowed, true)) {
+        $section = 'journal';
+    }
+    $url = './documents/news/' . $filename;
+    $items = array_values(array_filter($items, static function ($item) use ($url): bool {
+        return is_array($item) && ($item['url'] ?? '') !== $url;
+    }));
+    array_unshift($items, [
+        'title' => $title,
+        'date' => $dateLabel,
+        'sortDate' => $sortDate,
+        'excerpt' => $excerpt,
+        'url' => $url,
+        'external' => false,
+        'section' => $section,
+    ]);
+    news_write($jsonPath, $items);
+    return ['filename' => $filename, 'count' => count($items)];
+}

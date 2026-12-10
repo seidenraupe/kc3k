@@ -103,9 +103,28 @@ function renderNews(items) {
   if (!any && empty) empty.hidden = false;
 }
 
-function loadNews() {
+function mergeNews(bundled, live) {
+  const byUrl = new Map();
+  for (const item of [...bundled, ...live]) {
+    if (item && item.url) byUrl.set(item.url, item);
+  }
+  return [...byUrl.values()];
+}
+
+async function loadNews() {
   if (!root) return;
-  renderNews(newsItems);
+  const bundled = Array.isArray(newsItems) ? newsItems : [];
+  let live = [];
+  try {
+    const response = await fetch("./data/news-uploads.json", { cache: "no-store" });
+    if (response.ok) {
+      const data = await response.json();
+      if (Array.isArray(data)) live = data;
+    }
+  } catch {
+    live = [];
+  }
+  renderNews(mergeNews(bundled, live));
 }
 
 loadNews();

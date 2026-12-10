@@ -1,3 +1,11 @@
+# 3K-News veröffentlichen (`/upload-news/`)
+
+Redaktion auf **https://kc3k.ch/upload-news/**. Anmeldung per **E-Mail-Code** (6 Stellen, 10 Minuten gültig). Neue Ausgaben landen in `documents/news/` und `data/news-uploads.json`. Die News-Seite lädt diese Datei beim Aufruf nach — ein weiterer Deploy ist dafür nicht nötig. Deploy löscht weder `upload-news/var/` (Zugriffsliste) noch `data/news-uploads.json` noch zusätzliche PDFs.
+
+Die ersten drei Adressen dürfen weitere E-Mails freischalten oder entfernen. Die Liste liegt auf dem Server in `upload-news/var/editors.json` und wird beim ersten Aufruf angelegt.
+
+Der ältere Bereich **https://kc3k.ch/upload/** (Passwort plus Authenticator-App) bleibt bestehen, ist aber nicht mehr der vorgesehene Weg.
+
 # 3K-News Upload (`/upload/`)
 
 Redaktionsbereich auf **https://kc3k.ch/upload/** — Passwort plus **2FA (TOTP)**. Nach dem Upload erscheinen Ausgaben auf [News](../src/news.html) sortiert nach **sortDate** absteigend.

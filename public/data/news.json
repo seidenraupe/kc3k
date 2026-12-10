@@ -1,9 +1,18 @@
 [
   {
+    "title": "3K-News Nr. 94",
+    "date": "10. Dezember 2026",
+    "sortDate": "2026-12-10",
+    "excerpt": "Kalender bis Frühjahr 2027, Rückblick auf das Herbstturnier und aktuelle Vereinsinfos.",
+    "url": "./documents/news/3k-news-nr-94-2026-12-10.pdf",
+    "external": false,
+    "section": "journal"
+  },
+  {
     "title": "3K-News Nr. 93",
     "date": "29. September 2026",
     "sortDate": "2026-09-29",
-    "excerpt": "Die neueste Ausgabe der KC3K-News mit Terminen, Berichten und allem, was im Club gerade läuft.",
+    "excerpt": "Vereinszeitung mit Terminen, Berichten und allem, was im Club gerade läuft.",
     "url": "./documents/news/3k-news-nr-93-2026-09-29.pdf",
     "external": false,
     "section": "journal"

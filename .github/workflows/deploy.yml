@@ -107,6 +107,9 @@ jobs:
             -rlgoDzvc -i --delete
             --exclude 'kc3k-kreativmedia.zip'
             --exclude 'upload/config.php'
+            --exclude 'upload-news/var/'
+            --exclude 'data/news-uploads.json'
+            --filter 'P documents/news/**'
             --filter 'P public/'
             --filter 'P public/**'
           )

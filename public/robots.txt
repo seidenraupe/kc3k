@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /upload/
+Disallow: /upload-news/
 Disallow: /data/
 
 Sitemap: https://kc3k.ch/sitemap.xml
