@@ -1,6 +1,6 @@
 # 3K-News veröffentlichen (`/upload-news/`)
 
-Redaktion auf **https://kc3k.ch/upload-news/**. Anmeldung per **E-Mail-Code** (6 Stellen, 10 Minuten gültig). Neue Ausgaben landen in `documents/news/` und `data/news-uploads.json`. Die News-Seite lädt diese Datei beim Aufruf nach — ein weiterer Deploy ist dafür nicht nötig. Deploy löscht weder `upload-news/var/` (Zugriffsliste) noch `data/news-uploads.json` noch zusätzliche PDFs.
+Redaktion auf **https://kc3k.ch/upload-news/**. Anmeldung per **E-Mail-Code** (6 Stellen, 10 Minuten gültig). Titel, Kurztext und PDF reichen; Datum (Europe/Zurich) und Rubrik KC3K-Journal setzt das Formular. Neue Ausgaben landen in `documents/news/` und `data/news-uploads.json` und lassen sich dort wieder löschen. Die News-Seite lädt diese Datei beim Aufruf nach — ein weiterer Deploy ist dafür nicht nötig. Deploy löscht weder `upload-news/var/` (Zugriffsliste) noch `data/news-uploads.json` noch zusätzliche PDFs.
 
 Die ersten drei Adressen dürfen weitere E-Mails freischalten oder entfernen. Die Liste liegt auf dem Server in `upload-news/var/editors.json` und wird beim ersten Aufruf angelegt.
 

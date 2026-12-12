@@ -164,15 +164,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException('Bitte zuerst anmelden.');
             }
             $title = trim((string) ($_POST['title'] ?? ''));
-            $dateLabel = trim((string) ($_POST['date_label'] ?? ''));
-            $sortDate = trim((string) ($_POST['sort_date'] ?? ''));
             $excerpt = trim((string) ($_POST['excerpt'] ?? ''));
-            $section = trim((string) ($_POST['section'] ?? 'journal'));
-            if ($title === '' || $dateLabel === '' || $sortDate === '' || $excerpt === '') {
-                throw new RuntimeException('Bitte alle Felder ausfüllen.');
-            }
-            if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $sortDate)) {
-                throw new RuntimeException('Sortierdatum muss im Format JJJJ-MM-TT sein.');
+            $today = news_today_zurich();
+            $dateLabel = $today['label'];
+            $sortDate = $today['sort'];
+            if ($title === '' || $excerpt === '') {
+                throw new RuntimeException('Bitte Titel, Kurztext und PDF ausfüllen.');
             }
             if (empty($_FILES['pdf']) || !is_array($_FILES['pdf'])) {
                 throw new RuntimeException('Bitte eine PDF-Datei wählen.');
@@ -194,11 +191,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $dateLabel,
                 $sortDate,
                 $excerpt,
-                $section,
+                'journal',
                 (string) $file['tmp_name'],
                 (string) ($file['name'] ?? 'news.pdf'),
             );
             $message = 'Ausgabe veröffentlicht: ' . $result['filename'] . '. Sie erscheint auf der News-Seite nach dem Neuladen.';
+        } elseif ($action === 'delete') {
+            $email = $_SESSION['editor'] ?? '';
+            if (!is_string($email) || !isset($users[$email])) {
+                throw new RuntimeException('Bitte zuerst anmelden.');
+            }
+            $title = news_delete_live_issue($siteRoot, (string) ($_POST['url'] ?? ''));
+            $message = 'Gelöscht: ' . $title . '.';
         } elseif ($action === 'add_editor' || $action === 'remove_editor') {
             $email = $_SESSION['editor'] ?? '';
             if (!is_string($email) || empty($_SESSION['admin']) || empty($users[$email]['admin'])) {
@@ -246,6 +250,17 @@ function h(string $value): string
 }
 
 $csrf = h(csrf_token());
+$todayLabel = news_today_zurich()['label'];
+$samples = [];
+$liveIssues = [];
+if ($step === 'app') {
+    try {
+        $samples = news_recent_journal($siteRoot, 3);
+        $liveIssues = news_live_issues($siteRoot);
+    } catch (Throwable $e) {
+        $error = $error !== '' ? $error : $e->getMessage();
+    }
+}
 ?><!DOCTYPE html>
 <html lang="de-CH">
   <head>
@@ -297,29 +312,29 @@ $csrf = h(csrf_token());
           <input type="hidden" name="csrf" value="<?= $csrf ?>" />
           <input type="hidden" name="action" value="upload" />
           <p>Angemeldet als <strong><?= h((string) $editor) ?></strong></p>
+          <p class="fine">Datum und Rubrik: <?= h($todayLabel) ?>, KC3K-Journal.</p>
           <label>
             Titel (z.&nbsp;B. «3K-News Nr. 95»)
             <input type="text" name="title" required />
           </label>
           <label>
-            Anzeige-Datum (z.&nbsp;B. «10. Dezember 2026»)
-            <input type="text" name="date_label" required />
-          </label>
-          <label>
-            Sortierdatum
-            <input type="date" name="sort_date" required />
-          </label>
-          <label>
             Kurztext
             <textarea name="excerpt" rows="3" required></textarea>
           </label>
-          <label>
-            Rubrik
-            <select name="section" required>
-              <option value="journal">KC3K-Journal</option>
-              <option value="news">News</option>
-            </select>
-          </label>
+          <?php if ($samples !== []): ?>
+            <div class="samples">
+              <p class="fine">Vorlagen aus den drei neuesten Ausgaben</p>
+              <ul>
+                <?php foreach ($samples as $sample): ?>
+                  <li>
+                    <strong><?= h((string) ($sample['title'] ?? '')) ?></strong>
+                    <span><?= h((string) ($sample['excerpt'] ?? '')) ?></span>
+                    <button type="button" data-sample="<?= h((string) ($sample['excerpt'] ?? '')) ?>">Als Kurztext übernehmen</button>
+                  </li>
+                <?php endforeach; ?>
+              </ul>
+            </div>
+          <?php endif; ?>
           <label>
             PDF
             <input type="file" name="pdf" accept="application/pdf,.pdf" required />
@@ -327,6 +342,36 @@ $csrf = h(csrf_token());
           <button type="submit">Veröffentlichen</button>
           <p class="fine"><a href="../news.html">Zur News-Seite</a> · <a href="?logout=1">Abmelden</a></p>
         </form>
+        <script>
+          document.querySelectorAll("[data-sample]").forEach((button) => {
+            button.addEventListener("click", () => {
+              const field = document.querySelector("[name=excerpt]");
+              if (field) field.value = button.getAttribute("data-sample") || "";
+            });
+          });
+        </script>
+
+        <section class="panel">
+          <h2>Hochgeladene Ausgaben</h2>
+          <?php if ($liveIssues === []): ?>
+            <p class="fine">Noch keine Ausgabe über dieses Formular. Ausgaben aus dem Repository lassen sich hier nicht löschen.</p>
+          <?php else: ?>
+            <ul>
+              <?php foreach ($liveIssues as $issue): ?>
+                <li>
+                  <strong><?= h((string) ($issue['title'] ?? '')) ?></strong>
+                  <span class="fine"><?= h((string) ($issue['date'] ?? '')) ?></span>
+                  <form method="post" action="./" onsubmit="return confirm('Diese Ausgabe wirklich löschen?');">
+                    <input type="hidden" name="csrf" value="<?= $csrf ?>" />
+                    <input type="hidden" name="action" value="delete" />
+                    <input type="hidden" name="url" value="<?= h((string) ($issue['url'] ?? '')) ?>" />
+                    <button type="submit">Löschen</button>
+                  </form>
+                </li>
+              <?php endforeach; ?>
+            </ul>
+          <?php endif; ?>
+        </section>
 
         <?php if ($isAdmin): ?>
           <section class="panel">

@@ -214,6 +214,10 @@ test("Upload-Bereich ist im Build", () => {
   assert.ok(existsSync(resolve(dist, "upload/upload.css")));
   const gate = readFileSync(resolve(dist, "upload-news/index.php"), "utf8");
   assert.match(gate, /request_code/);
+  assert.match(gate, /news_today_zurich/);
+  assert.doesNotMatch(gate, /name="date_label"/);
+  assert.doesNotMatch(gate, /name="section"/);
+  assert.match(gate, /action" value="delete"/);
   assert.match(gate, /t\.huggenberg@gmail\.com|editors_load/);
   assert.match(readFileSync(resolve(dist, "upload-news/lib/editors.php"), "utf8"), /t\.huggenberg@gmail\.com/);
   assert.match(readFileSync(resolve(dist, "upload-news/lib/editors.php"), "utf8"), /thomas\.giger@cloud-7\.net/);

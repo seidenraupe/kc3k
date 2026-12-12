@@ -162,6 +162,19 @@ label.check input {
   margin-top: 0.35rem;
 }
 
+.samples li {
+  display: grid;
+  gap: 0.25rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--line);
+}
+
+.samples span,
+.panel li .fine {
+  font-weight: 400;
+  color: var(--muted);
+}
+
 button {
   justify-self: start;
   border: 0;

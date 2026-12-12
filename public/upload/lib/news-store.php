@@ -134,3 +134,116 @@ function news_add_live_issue(
     news_write($jsonPath, $items);
     return ['filename' => $filename, 'count' => count($items)];
 }
+
+/** @return array{sort: string, label: string} */
+function news_today_zurich(): array
+{
+    $now = new DateTimeImmutable('now', new DateTimeZone('Europe/Zurich'));
+    $months = [
+        1 => 'Januar',
+        2 => 'Februar',
+        3 => 'März',
+        4 => 'April',
+        5 => 'Mai',
+        6 => 'Juni',
+        7 => 'Juli',
+        8 => 'August',
+        9 => 'September',
+        10 => 'Oktober',
+        11 => 'November',
+        12 => 'Dezember',
+    ];
+    $month = $months[(int) $now->format('n')];
+    return [
+        'sort' => $now->format('Y-m-d'),
+        'label' => $now->format('j') . '. ' . $month . ' ' . $now->format('Y'),
+    ];
+}
+
+/** @return list<array<string, mixed>> */
+function news_recent_journal(string $root, int $limit = 3): array
+{
+    $paths = news_paths($root);
+    $items = news_read($paths['json']);
+    $livePath = $root . '/data/news-uploads.json';
+    if (is_file($livePath)) {
+        foreach (news_read($livePath) as $item) {
+            if (is_array($item)) {
+                $items[] = $item;
+            }
+        }
+    }
+    $byUrl = [];
+    foreach ($items as $item) {
+        if (!is_array($item) || ($item['section'] ?? '') !== 'journal') {
+            continue;
+        }
+        $url = (string) ($item['url'] ?? '');
+        if ($url === '') {
+            continue;
+        }
+        $byUrl[$url] = $item;
+    }
+    $journal = array_values($byUrl);
+    usort($journal, static function (array $a, array $b): int {
+        $cmp = strcmp((string) ($b['sortDate'] ?? ''), (string) ($a['sortDate'] ?? ''));
+        return $cmp !== 0 ? $cmp : strcmp((string) ($b['title'] ?? ''), (string) ($a['title'] ?? ''));
+    });
+    return array_slice($journal, 0, $limit);
+}
+
+/** @return list<array<string, mixed>> */
+function news_live_issues(string $root): array
+{
+    $jsonPath = $root . '/data/news-uploads.json';
+    if (!is_file($jsonPath)) {
+        return [];
+    }
+    $items = [];
+    foreach (news_read($jsonPath) as $item) {
+        if (is_array($item)) {
+            $items[] = $item;
+        }
+    }
+    return $items;
+}
+
+function news_delete_live_issue(string $root, string $url): string
+{
+    if (!preg_match('#^\./documents/news/[a-z0-9.-]+\.pdf$#', $url)) {
+        throw new RuntimeException('Ungültiger Eintrag.');
+    }
+    $jsonPath = $root . '/data/news-uploads.json';
+    $items = is_file($jsonPath) ? news_read($jsonPath) : [];
+    $found = false;
+    $title = $url;
+    $kept = [];
+    foreach ($items as $item) {
+        if (is_array($item) && ($item['url'] ?? '') === $url) {
+            $found = true;
+            $title = (string) ($item['title'] ?? $url);
+            continue;
+        }
+        $kept[] = $item;
+    }
+    if (!$found) {
+        throw new RuntimeException('Diese Ausgabe wurde nicht über das Formular hochgeladen und kann hier nicht gelöscht werden.');
+    }
+    news_write($jsonPath, $kept);
+
+    $stillUsed = false;
+    foreach (news_read(news_paths($root)['json']) as $item) {
+        if (is_array($item) && ($item['url'] ?? '') === $url) {
+            $stillUsed = true;
+            break;
+        }
+    }
+    if (!$stillUsed) {
+        $dir = realpath($root . '/documents/news');
+        $file = realpath($root . '/' . substr($url, 2));
+        if ($dir && $file && str_starts_with($file, $dir . DIRECTORY_SEPARATOR) && is_file($file)) {
+            unlink($file);
+        }
+    }
+    return $title;
+}
